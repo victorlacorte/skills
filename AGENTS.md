@@ -39,6 +39,7 @@ scripts/                      repository tooling and its tests
 `scripts/install-skills` finds skills and validates them before linking anything; `pnpm check:skills` runs the same validation. A skill directory:
 
 - is named after the skill, and its `SKILL.md` frontmatter `name` matches the directory name. The [Agent Skills specification](https://agentskills.io/specification) requires this, and allows 1-64 characters of `a-z`, `0-9` and hyphens, not leading, trailing or doubled. Do not add suffixes such as `-skill`.
+- has a frontmatter `description` of 1-1024 characters, as the specification requires, without `<` or `>`, which the Anthropic and OpenAI `skill-creator` validators reject.
 - has a name no other skill uses, wherever it sits under `packages/`.
 - contains nothing that is not skill payload: no `package.json`, `node_modules` or nested skill, because the whole directory is installed. When a Markdown-only skill gains code, give it a package directory and move the skill inside: `packages/<skill>/<skill>/`.
 - refers to files outside itself only through relative links that still resolve after installation (the install links the directory, and harnesses follow the link to this checkout).

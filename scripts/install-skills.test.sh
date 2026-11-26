@@ -77,12 +77,22 @@ fixture() {
   fixture=$tmpdir/fixture-$1
   mkdir -p "$fixture/scripts" "$fixture/packages/good"
   cp "$install" "$fixture/scripts/install-skills"
-  printf -- '---\nname: good\n---\n' > "$fixture/packages/good/SKILL.md"
+  frontmatter good 'name: good\ndescription: d'
+}
+# frontmatter <dir> <fields>: writes a SKILL.md with <fields> (printf format)
+# as its frontmatter into <dir> under the fixture.
+frontmatter() {
+  mkdir -p "$fixture/packages/$1"
+  # shellcheck disable=SC2059
+  printf -- "---\n$2\n---\n" > "$fixture/packages/$1/SKILL.md"
 }
 # skill <dir> <name>: writes a SKILL.md declaring <name> into <dir> under the fixture.
 skill() {
-  mkdir -p "$fixture/packages/$1"
-  printf -- '---\nname: %s\ndescription: d\n---\n' "$2" > "$fixture/packages/$1/SKILL.md"
+  frontmatter "$1" "name: $2\ndescription: d"
+}
+# repeat <count> <text>: prints <text> <count> times.
+repeat() {
+  awk -v n="$1" -v s="$2" 'BEGIN { for (i = 0; i < n; i++) printf "%s", s }'
 }
 # expect_invalid <case> <message>: validation and install fail with <message>.
 expect_invalid() {
@@ -107,12 +117,28 @@ fixture node-modules && mkdir -p "$fixture/packages/good/node_modules"
 expect_invalid node-modules 'contains node_modules'
 fixture nested && skill good/inner inner
 expect_invalid nested 'contains inner/SKILL.md'
+fixture no-description && frontmatter good 'name: good'
+expect_invalid no-description 'frontmatter has no description'
+fixture empty-description && frontmatter good 'name: good\ndescription: ""'
+expect_invalid empty-description 'description must not be empty'
+fixture long-description && frontmatter good "name: good\ndescription: $(repeat 1025 a)"
+expect_invalid long-description 'description is 1025 characters; the limit is 1024'
+fixture long-block && frontmatter good "name: good\ndescription: >-\n  $(repeat 1000 a)\n  $(repeat 24 a)"
+expect_invalid long-block 'description is 1025 characters; the limit is 1024'
+fixture angle-brackets && frontmatter good 'name: good\ndescription: Use for <tag> output.'
+expect_invalid angle-brackets 'description must not contain < or >'
 
-printf 'h. skills nested in a package directory are found\n'
+printf 'h. descriptions up to the limit pass, counted in characters\n'
+fixture limit && frontmatter good "name: good\ndescription: $(repeat 1024 é)"
+"$fixture/scripts/install-skills" --check 2> "$err" || fail_test "h/limit: $(cat "$err")"
+fixture block && frontmatter good "name: good\ndescription: |\n  $(repeat 1000 a)\n\n  $(repeat 22 a)\nlicense: MIT"
+"$fixture/scripts/install-skills" --check 2> "$err" || fail_test "h/block: $(cat "$err")"
+
+printf 'i. skills nested in a package directory are found\n'
 fixture family && skill family/member member && printf '{}\n' > "$fixture/packages/family/package.json"
-"$fixture/scripts/install-skills" --check 2> "$err" || fail_test "h: $(cat "$err")"
-home=$tmpdir/h
-env HOME="$home" "$fixture/scripts/install-skills" > /dev/null || fail_test 'h: install failed'
+"$fixture/scripts/install-skills" --check 2> "$err" || fail_test "i: $(cat "$err")"
+home=$tmpdir/i
+env HOME="$home" "$fixture/scripts/install-skills" > /dev/null || fail_test 'i: install failed'
 expect_link "$home/.agents/skills/member" "$fixture/packages/family/member"
 
 printf 'ok\n'

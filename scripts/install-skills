@@ -10,6 +10,8 @@
 # when a skill:
 #   - has a name that breaks the Agent Skills rules (1-64 characters of a-z,
 #     0-9 and single inner hyphens) or differs from the frontmatter name;
+#   - has no description, a description over 1024 characters, or one that
+#     contains < or >;
 #   - shares its name with another skill;
 #   - contains package.json, node_modules, or another SKILL.md, since the whole
 #     directory is installed.
@@ -49,6 +51,34 @@ frontmatter_name() {
     NR > 1 && /^name:/ { sub(/^name:[ \t]*/, ""); gsub(/^["\047]|["\047]$/, ""); print; exit }' "$1"
 }
 
+# frontmatter_description <SKILL.md>: prints the description field of the
+# leading --- block on one line, joining the indented lines of a multi-line or
+# block scalar (> or |) with single spaces, so each line break counts as one
+# character. Fails when there is no description field.
+frontmatter_description() {
+  awk 'NR == 1 && $0 != "---" { exit }
+    NR > 1 && $0 == "---" { exit }
+    found && /^([ \t]|$)/ { sub(/^[ \t]+/, ""); value = value (value == "" ? "" : " ") $0; next }
+    found { exit }
+    NR > 1 && /^description:/ {
+      found = 1
+      sub(/^description:[ \t]*/, "")
+      value = $0 ~ /^[>|][-+0-9]*[ \t]*$/ ? "" : $0
+    }
+    END {
+      if (!found) exit 1
+      sub(/[ \t]+$/, "", value)
+      gsub(/^["\047]|["\047]$/, "", value)
+      print value
+    }' "$1"
+}
+
+# char_count: prints the number of UTF-8 characters on stdin, by not counting
+# continuation bytes, so the result does not depend on the locale.
+char_count() {
+  LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' '
+}
+
 names=
 for skill_md in $skill_list; do
   dir=$(dirname -- "$skill_md")
@@ -59,6 +89,19 @@ for skill_md in $skill_list; do
   fi
   declared=$(frontmatter_name "$skill_md")
   [ "$declared" = "$name" ] || problem "$rel: frontmatter name '$declared' must match the directory name '$name'"
+  if description=$(frontmatter_description "$skill_md"); then
+    length=$(printf '%s' "$description" | char_count)
+    if [ "$length" -eq 0 ]; then
+      problem "$rel: description must not be empty"
+    elif [ "$length" -gt 1024 ]; then
+      problem "$rel: description is $length characters; the limit is 1024"
+    fi
+    case $description in
+      *[\<\>]*) problem "$rel: description must not contain < or >" ;;
+    esac
+  else
+    problem "$rel: frontmatter has no description"
+  fi
   case " $names " in
     *" $name "*) problem "$rel: another skill is also named '$name'" ;;
   esac
