@@ -7,7 +7,7 @@ Authored agent skills for Claude Code, Codex and Cursor, and their tooling.
 | [`orchestrate`](packages/orchestration/orchestrate/SKILL.md) | Delegate implementation, research, exploration and checks to native subagents of the current harness, then review their reports and changes. |
 | [`dispatch`](packages/orchestration/dispatch/SKILL.md) | The same workflow, delegating to workers in another harness through the [agent-dispatch](https://github.com/victorlacorte/agent-dispatch-mcp) MCP server. |
 | [`babysit`](packages/babysit/SKILL.md) | Drive one GitHub pull request to merge-ready, without merging. |
-| [`reviewable-prs`](packages/reviewable-prs/SKILL.md) | Deliver new work as small, independently reviewable pull requests. |
+| [`issue-flow`](packages/issue-flow/SKILL.md) | Plan work as GitHub issues with sub-issues and blocked-by links, then deliver each leaf as one reviewable pull request, stacked when dependent. |
 
 All of them set `disable-model-invocation: true` (Claude Code, Cursor) and `policy.allow_implicit_invocation: false` (Codex), so they run only when invoked by name.
 

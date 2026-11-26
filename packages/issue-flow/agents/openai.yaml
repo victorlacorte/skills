@@ -1,0 +1,5 @@
+interface:
+  display_name: "Issue Flow"
+  short_description: "Plan work as GitHub issues and deliver each as a reviewable pull request"
+policy:
+  allow_implicit_invocation: false

@@ -60,7 +60,7 @@ mkdir -p "$home/.agents/skills/babysit"
 if env HOME="$home" "$install" > /dev/null 2>&1; then fail_test 'e: install succeeded'; fi
 [ ! -L "$home/.agents/skills/babysit" ] || fail_test 'e: real directory replaced'
 expect_link "$home/.claude/skills/babysit" "$repo_root/packages/babysit"
-expect_link "$home/.agents/skills/reviewable-prs" "$repo_root/packages/reviewable-prs"
+expect_link "$home/.agents/skills/issue-flow" "$repo_root/packages/issue-flow"
 
 printf 'f. removes stale links into this checkout only\n'
 home=$tmpdir/f
