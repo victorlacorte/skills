@@ -33,3 +33,11 @@ test("skips symlinks, including links to directories", (t) => {
   const paths = ["core/a.md", "core-link", "file-link.md"].map((path) => join(dir, path));
   assert.deepEqual(withoutSymlinks(paths), [join(dir, "core", "a.md")]);
 });
+
+test("skips tracked files that are deleted from the working tree", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "check-text-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, "kept.md"), "text\n");
+  const paths = ["kept.md", "deleted.md"].map((path) => join(dir, path));
+  assert.deepEqual(withoutSymlinks(paths), [join(dir, "kept.md")]);
+});

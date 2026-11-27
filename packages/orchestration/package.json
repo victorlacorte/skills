@@ -1,0 +1,10 @@
+{
+  "name": "orchestration",
+  "private": true,
+  "description": "Tests for the scripts shared by the orchestrate skill.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/**/*.test.ts'"
+  }
+}

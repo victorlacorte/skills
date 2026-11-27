@@ -3,7 +3,7 @@
 // and curly single quotes (see AGENTS.md), and personal absolute paths, since
 // this repository is public.
 import { execFileSync } from "node:child_process";
-import { lstatSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
 
 export interface Problem {
   path: string;
@@ -38,9 +38,10 @@ export function findProblems(path: string, text: string): Problem[] {
 }
 
 // Symlinks are skipped: their targets are checked where they live, and a link to
-// a directory, such as a skill's references/core, cannot be read as text.
+// a directory, such as a skill's references/core, cannot be read as text. So are
+// tracked files deleted from the working tree but not yet from the index.
 export function withoutSymlinks(paths: string[]): string[] {
-  return paths.filter((path) => !lstatSync(path).isSymbolicLink());
+  return paths.filter((path) => existsSync(path) && !lstatSync(path).isSymbolicLink());
 }
 
 function trackedFiles(): string[] {

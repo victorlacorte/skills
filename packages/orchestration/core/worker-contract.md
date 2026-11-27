@@ -30,7 +30,7 @@ Omit transcripts, reasoning and raw output.
 
 ## Check evidence
 
-Explorers running assigned checks write `checks.md` beside the report, with raw output in separate files. It records the commit and relevant uncommitted changes; each command as run, with its directory and environment differences (never secrets); each result (passed, failed, skipped or not run) with its exit status, or why it is missing; expected and observed results for scenarios; for CI, run URLs, workflow, head commit and per-job results, marking rerun-only passes flaky; and files the checks generated or changed.
+Explorers running assigned checks write `checks.md` beside the report, with raw output in separate files. It records the commit and relevant uncommitted changes; each command as run, with its directory and environment differences (never secrets); each result (passed, failed, skipped or not run) with its exit status, or why it is missing; expected and observed results for scenarios; and files the checks generated or changed.
 
 Never infer a pass from a missing result.
 

@@ -1,9 +1,9 @@
 ---
 name: orchestrate
-description: Delegate implementation, research, codebase exploration and checks to fresh native subagents of the current harness, then review their reports and changes.
+description: Delegate implementation, research, codebase exploration and checks to fresh subagents, in the current harness or in another one through agent-dispatch as configured per project, then review their reports and changes.
 disable-model-invocation: true
 ---
 
 # Orchestrate
 
-Read [the delegation workflow](references/core/workflow.md) and follow it, spawning the current harness's native subagents. Use [the harness file](references/core/roles.md#harnesses) whose native spawn tool you have, including its Native spawning section. Native spawning cannot set a working directory or access: subagents act within the session's, directed by the brief's absolute paths. Before dispatch, confirm the session allows what [the assignment](references/core/roles.md#assignments) needs, or report a blocker.
+Needs Node 22.18 or later (type stripping on by default) and an authenticated `gh` on the machine that runs you, for the scripts under `references/core/scripts/`. Run `node <this skill's directory>/references/core/scripts/settings.ts` in the project checkout, then read [the delegation workflow](references/core/workflow.md) and follow it, starting with its Settings section.

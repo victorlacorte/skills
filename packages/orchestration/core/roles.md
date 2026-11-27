@@ -4,18 +4,19 @@ Every subagent is an explorer or an implementer; the [worker contract](worker-co
 
 ## Assignments
 
-| Role | Assignment | Reads and runs commands in | Writes | Needs |
-| --- | --- | --- | --- | --- |
-| Explorer | Answer questions about the repository or external sources | the repository checkout | its attempt directory | shell, web access |
-| Explorer | Watch CI (see [verification.md](verification.md)) | the repository checkout | its attempt directory | shell network, authenticated `gh` |
-| Explorer | Run a user-approved local check | the verification worktree | its attempt directory, and what the check generates | shell |
-| Implementer | Make a bounded change | its own worktree | its worktree and its attempt directory | shell |
+Each assignment has a routing key, the project setting that says where its subagents run (see Settings in [workflow.md](workflow.md#settings)).
+
+| Role | Assignment | Routing key | Reads and runs commands in | Writes | Needs |
+| --- | --- | --- | --- | --- | --- |
+| Explorer | Answer questions about the repository or external sources | `explore` | the repository checkout | its attempt directory | shell, web access |
+| Explorer | Run a local check the policy allows | `execute` | the verification worktree | its attempt directory, and what the check generates | shell |
+| Implementer | Make a bounded change | `execute` | its own worktree | its worktree and its attempt directory | shell |
 
 No subagent writes the integration checkout. Before dispatch, confirm the subagent can do what its row needs; report a missing capability as a blocker.
 
 ## Harnesses
 
-Read only the file for the harness that runs the subagents:
+Read only the files of the harnesses the routing uses (the current one for `subagent`, the named one for `dispatch:<harness>`), as the mechanism file says:
 
 | File                                    | Native spawn tool | Dispatch `harness` |
 | --------------------------------------- | ----------------- | ------------------ |
@@ -23,4 +24,4 @@ Read only the file for the harness that runs the subagents:
 | [Codex](harnesses/codex.md)             | `spawn_agent`     | `codex`            |
 | [Cursor](harnesses/cursor.md)           | Task              | none               |
 
-With no file for that harness, ask the user for complete choices or report a blocker; never reuse another harness's defaults. Follow facts marked unverified, and report any run that contradicts one.
+With no file for a harness, ask the user for complete choices or report a blocker; never reuse another harness's defaults. Follow facts marked unverified, and report any run that contradicts one.
