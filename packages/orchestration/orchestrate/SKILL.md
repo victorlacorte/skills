@@ -6,4 +6,4 @@ disable-model-invocation: true
 
 # Orchestrate
 
-Needs Node 22.18 or later (type stripping on by default) and an authenticated `gh` on the machine that runs you, for the scripts under `references/core/scripts/`. Run `node <this skill's directory>/references/core/scripts/settings.ts` in the project checkout, then read [the delegation workflow](references/core/workflow.md) and follow it, starting with its Settings section.
+Needs Node 26.13.1 or later and an authenticated `gh` on the machine that runs you, for the scripts under `references/core/scripts/`. Run `node <this skill's directory>/references/core/scripts/settings.ts` in the project checkout, then read [the delegation workflow](references/core/workflow.md) and follow it, starting with its Settings section.

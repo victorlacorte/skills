@@ -10,9 +10,7 @@ const script = join(import.meta.dirname, "..", "core", "scripts", "settings.ts")
 const entry = {
   explore: "subagent",
   execute: "dispatch:codex",
-  localChecks: "auto",
-  verificationBranch: "{slug}",
-  verificationPush: "auto",
+  prBranch: "{slug}",
 };
 
 interface Sandbox {
@@ -170,19 +168,9 @@ for (const harness of ["claude-code", "cursor"]) {
   );
 }
 invalid(
-  "bad localChecks",
-  { localChecks: "always" },
-  /localChecks: "always" must be auto, ask or never/,
-);
-invalid(
-  "verificationBranch without {slug}",
-  { verificationBranch: "work" },
-  /verificationBranch: "work" must be a string containing \{slug\}/,
-);
-invalid(
-  "bad verificationPush",
-  { verificationPush: "never" },
-  /verificationPush: "never" must be auto or ask/,
+  "prBranch without {slug}",
+  { prBranch: "work" },
+  /prBranch: "work" must be a string containing \{slug\}/,
 );
 
 test("invalid entry (missing key): one line for each missing key", (t) => {
@@ -190,11 +178,7 @@ test("invalid entry (missing key): one line for each missing key", (t) => {
   box.write({ projects: { [box.repo]: { explore: "subagent", execute: "subagent" } } });
   const result = box.run();
   assert.equal(result.status, 1);
-  assert.deepEqual(result.stderr.trim().split("\n"), [
-    `${box.repo}: missing key "localChecks"`,
-    `${box.repo}: missing key "verificationBranch"`,
-    `${box.repo}: missing key "verificationPush"`,
-  ]);
+  assert.deepEqual(result.stderr.trim().split("\n"), [`${box.repo}: missing key "prBranch"`]);
 });
 
 test("invalid JSON: exit 1", (t) => {

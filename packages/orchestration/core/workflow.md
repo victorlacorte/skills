@@ -14,22 +14,18 @@ Subagents follow [worker-contract.md](worker-contract.md), which sets their repo
     "~/coding/skills": {
       "explore": "subagent",
       "execute": "dispatch:codex",
-      "localChecks": "auto",
-      "verificationBranch": "{slug}",
-      "verificationPush": "auto"
+      "prBranch": "{slug}"
     }
   }
 }
 ```
 
-- `explore` routes questions about the repository or external sources; `execute` routes bounded changes and local checks. Each is `subagent` (the current harness's native subagents) or `dispatch:<harness>` (workers in another harness through agent-dispatch), where `<harness>` has a file in `harnesses/` and a dispatch value in [roles.md](roles.md#harnesses) other than `none`. Routing chooses where delegated work goes, never whether to delegate: never do routed work yourself.
-- `localChecks`: `auto`, `ask` or `never`; see [verification.md](verification.md).
-- `verificationBranch`: the verification branch template. `{slug}` is the task slug without its date. If the branch exists locally (`git branch --list <branch>`) or on the task's remote (`git ls-remote --heads <remote> <branch>`), append `-2`, `-3`, and so on.
-- `verificationPush`: `auto` (push the verification branch for CI without asking) or `ask` (ask once per task; later pushes in that task need no new answer). Pushing publishes unaccepted work to the remote.
+- `explore` routes questions about the repository or external sources; `execute` routes bounded changes and running the cheap checks on the combined result. Each is `subagent` (the current harness's native subagents) or `dispatch:<harness>` (workers in another harness through agent-dispatch), where `<harness>` has a file in `harnesses/` and a dispatch value in [roles.md](roles.md#harnesses) other than `none`. Routing chooses where delegated work goes, never whether to delegate: never do routed work yourself.
+- `prBranch`: the template for a PR's branch, used only for a task whose outcome is a PR. `{slug}` is the task slug without its date. If the branch exists locally (`git branch --list <branch>`) or on the task's remote (`git ls-remote --heads <remote> <branch>`), append `-2`, `-3`, and so on.
 
 Precedence: the entry, then explicit user choices in the session, which stay ephemeral unless the user asks to save them. Edit the file only for Setup or such a request.
 
-**Setup.** Ask in one round: `explore` and `execute` (`subagent` or `dispatch:<harness>`; recommend `subagent` for both), `localChecks` (`auto`, `ask` or `never`; recommend `ask`), `verificationBranch` (a string containing `{slug}`; propose one from the repository's instruction files or its recent remote branches), and `verificationPush` (`auto` or `ask`; recommend `ask`). Add the entry under `projects`, keyed by the `project` the script printed (a key is absolute or starts with `~`). If the file is missing, create it as `{ "projects": {} }`; if it has no `projects` object, add `"projects": {}` and keep the rest. Rerun the script to validate it, then continue.
+**Setup.** Ask in one round: `explore` and `execute` (`subagent` or `dispatch:<harness>`; recommend `subagent` for both) and `prBranch` (a string containing `{slug}`; propose one from the repository's instruction files or its recent remote branches). Add the entry under `projects`, keyed by the `project` the script printed (a key is absolute or starts with `~`). If the file is missing, create it as `{ "projects": {} }`; if it has no `projects` object, add `"projects": {}` and keep the rest. Rerun the script to validate it, then continue.
 
 ## Defaults
 
@@ -50,7 +46,7 @@ task.md                  outcome, criteria, decisions, work items, status
 briefs/<attempt_id>.md   the brief you write
 attempts/<attempt_id>/   result.md, checks.md and other evidence, written by the subagent
 worktrees/<attempt_id>/  an implementer's detached worktree
-worktrees/verify/        the verification worktree
+worktrees/verify/        the verification worktree (detached)
 ```
 
 `attempt_id` is `<work_item>-<n>`, such as `fix-types-2`: a work item is one bounded goal (a change, a verification run), and `n` is the next unused number in `briefs/`. Create the attempt directory before dispatch.
@@ -61,11 +57,11 @@ worktrees/verify/        the verification worktree
 - **Acceptance criteria**, each with its evidence, the user's verification answers and any changes to the plan (see [verification.md](verification.md)).
 - **Decisions**: one line each for the choices later work must follow (interfaces, names, approaches and the rejected alternatives), with their source (the user, a report, your review).
 - **Work items**: a table with columns `Work item | Goal | Depends on | Status | Latest attempt`, where status is `open`, `running`, `done` or `dropped` (with the reason). An `open` item whose dependencies are all `done` is ready. Update its row whenever you dispatch or review its attempt.
-- **Status**, updated every session: done, next steps, anything waiting on the user, and the integration checkout, the target branch, the remote, every worktree created and the verification branch in use (the only branch the workflow creates).
+- **Status**, updated every session: done, next steps, anything waiting on the user, and the integration checkout, the target branch, the remote and PR branch (for a PR outcome) and every worktree created. The PR branch is the only branch the workflow creates.
 
 Record nothing else; usage and timing come from the harness logs.
 
-To continue a task, use the directory the user names or list `.scratch/`, then read `task.md` and the latest briefs and reports of items not `done`. For an item left `running`, review its report if one exists; otherwise follow the recovery in the mechanism file its latest brief's `Mechanism` names (for a CI watch, which has no brief, see [verification.md](verification.md#running-ci)). If neither yields a result, the attempt is lost: inspect an implementer's worktree, then brief attempt `n + 1` with its current state. A changed outcome is a new task. Never run two sessions on one task. When a task ends and the user asks for another, recommend a fresh conversation.
+To continue a task, use the directory the user names or list `.scratch/`, then read `task.md` and the latest briefs and reports of items not `done`. For an item left `running`, review its report if one exists; otherwise follow the recovery in the mechanism file its latest brief's `Mechanism` names (for a PR watch, which has no brief, see [verification.md](verification.md#watching-a-pr)). If neither yields a result, the attempt is lost: inspect an implementer's worktree, then brief attempt `n + 1` with its current state. A changed outcome is a new task. Never run two sessions on one task. When a task ends and the user asks for another, recommend a fresh conversation.
 
 ## Workflow
 
@@ -73,7 +69,7 @@ To continue a task, use the directory the user names or list `.scratch/`, then r
 2. Plan verification, asking the user what [verification.md](verification.md) requires, before delegating implementation or verification.
 3. Brief and dispatch fresh subagents for ready work items, independent attempts in parallel. An assignment's routing key ([roles.md](roles.md#assignments)) selects its route in the entry; read the mechanism file for that route, [subagent.md](mechanisms/subagent.md) or [dispatch.md](mechanisms/dispatch.md), and the routed harness's file.
 4. Review each report.
-5. Integrate and verify until CI passes.
+5. Integrate and verify, until the cheap checks pass and, for a PR outcome, the PR's CI passes.
 6. Finish when every criterion is met, or report the blocker: update `task.md`, clean up, write the final report.
 
 ## Brief
@@ -120,7 +116,7 @@ End with the final message your contract specifies.
 
 ## Worktrees
 
-Create each implementer's worktree yourself before dispatch, in the task directory, so every harness's sandbox allows writing it. It is detached, so no branch is created; the base is the verification branch once it exists, otherwise the integration checkout's `HEAD`:
+Create each implementer's worktree yourself before dispatch, in the task directory, so every harness's sandbox allows writing it. It is detached, so no branch is created; the base is the verification worktree's head once it exists, otherwise the integration checkout's `HEAD`:
 
 ```sh
 git -C <project-root> worktree add --detach <task-dir>/worktrees/<attempt_id> <base>
@@ -143,10 +139,10 @@ Each correction is attempt `n + 1` with a brief stating the current state and wh
 
 ## Integration
 
-The integration checkout is the user's checkout where accepted changes land, only after verification passes. Integrate in the verification worktree, on the verification branch named from the project's template and recorded in `task.md` Status. Create it when the first change is accepted, once, from the integration checkout's `HEAD`. Before naming it, choose the task's remote once and record it in `task.md` Status: the push remote of the integration checkout's branch, `git -C <project-root> for-each-ref --format='%(push:remotename)' "$(git -C <project-root> symbolic-ref -q HEAD)"` (it follows `branch.<name>.pushRemote` and `remote.pushDefault`); if that prints nothing, the only remote `git remote` lists; otherwise ask the user.
+The integration checkout is the user's checkout. A local-outcome task's changes land there after verification passes; a PR-outcome task's changes land in its PR. Integrate in the verification worktree, which is detached like the implementers' and created once, from the integration checkout's `HEAD`, when the first change is accepted:
 
 ```sh
-git -C <project-root> worktree add -b <verification-branch> <task-dir>/worktrees/verify HEAD
+git -C <project-root> worktree add --detach <task-dir>/worktrees/verify HEAD
 ```
 
 1. Commit each accepted change in its detached worktree and squash it into the verification worktree:
@@ -156,13 +152,20 @@ git -C <project-root> worktree add -b <verification-branch> <task-dir>/worktrees
    git -C <verify-worktree> merge --squash "$(git -C <worktree> rev-parse HEAD)" && git -C <verify-worktree> commit -q -m "<message>"
    ```
 
-   On conflicts, run `git -C <verify-worktree> reset --merge` and give the resolution to an implementer based on the verification branch.
+   On conflicts, run `git -C <verify-worktree> reset --merge` and give the resolution to an implementer based on the verification worktree's head.
 
-2. Run the local checks the verification plan chose in the verification worktree (a worker routed by `execute` runs them), after squashing.
-3. Push it, asking first if `verificationPush` is `ask`: `git -C <verify-worktree> push -q -u <remote> <verification-branch>`. Then verify the pushed commit through CI per [verification.md](verification.md). If the user declines the push, verification is the local checks `localChecks` allows plus your review; report every other planned check as not run.
-4. A fixable failure goes to a fresh implementer on the verification branch; its brief names the failing jobs and links `failed.log`.
-5. After a pass, `git -C <integration-checkout> merge --squash <verification-branch>` stages the result. Commit there, push the user's branches, or open a PR only on the user's instructions.
-6. When the user accepts the outcome, remove exactly the worktrees (`git worktree remove`) and the verification branch (`git branch -D`, and its remote branch with `git push -q <remote> --delete <branch>`) that `task.md` Status lists, never matching by name.
+2. After squashing, run the combined cheap check when [verification.md](verification.md#plan) requires it.
+3. Local outcome: when the checks pass, `git -C <integration-checkout> merge --squash <verify-head>` stages the result there, where `<verify-head>` is `git -C <verify-worktree> rev-parse HEAD`. Commit, push the user's branches or open a PR only on the user's instructions.
+4. PR outcome: the task's remote, chosen once during verification planning and recorded in `task.md` Status, is the push remote of the integration checkout's branch, `git -C <project-root> for-each-ref --format='%(push:remotename)' "$(git -C <project-root> symbolic-ref -q HEAD)"` (it follows `branch.<name>.pushRemote` and `remote.pushDefault`); if that prints nothing, the only remote `git remote` lists; otherwise ask the user. Name the branch from `prBranch`, record it, and create it in the verification worktree, push it, open the PR against the target branch (ready for review unless the user asked for a draft), record its number in Status, and watch it per [verification.md](verification.md#watching-a-pr):
+
+   ```sh
+   git -C <verify-worktree> switch -c <pr-branch>
+   git -C <verify-worktree> push -q -u <remote> <pr-branch>
+   gh pr create -R <owner/repo> --base <target> --head <pr-branch> --title "<title>" --body "<body>"
+   ```
+
+5. A fixable failure goes to a fresh implementer based on the verification worktree's head; its brief names the failing checks and links `failed.log`. Squash its change, rerun the cheap check when needed, push again and watch again.
+6. When the user accepts the outcome, remove exactly the worktrees (`git worktree remove`) and, for a PR task, the local PR branch (`git branch -D`) that `task.md` Status lists, never matching by name. The remote branch is the PR's and stays.
 
 ## Final report
 

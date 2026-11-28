@@ -1,31 +1,40 @@
 # Verification
 
-You never run checks or read raw check output. CI runs the checks and a script that you run watches the run; local checks follow the project's `localChecks` setting: you decide whether one runs, and a worker routed by `execute` runs it.
+You never run checks or read raw check output. Workers run the cheap checks locally, a script watches a PR's heavy checks, and you read summaries.
+
+## Cheap and heavy checks
+
+- **Cheap:** scoped to what changed (lint, typecheck, tests or formatting of the touched files or packages). They run locally.
+- **Heavy:** repository- or graph-wide (`nx affected`, `nx run-many`, full suites, full builds). They never run locally; only the PR's CI runs them.
+
+Classify each check yourself from the project's instruction files plus this rule. Commands a project never runs locally belong in those files, which workers also read.
 
 ## Plan
 
-Before delegating implementation or verification, map each criterion in `task.md` to its evidence: a CI job (workflow and job), a behavioral scenario (target, initial state, steps, expected observations, evidence), or your review of one named artifact. Name gaps; never assume lint, types or an existing suite prove the behavior. When no CI workflow runs for a pushed branch (on push or `workflow_dispatch`), or a criterion lacks CI coverage, the options are to add it to CI, run a local check (exact command and directory), or rely on your review. Local runs load the user's machine heavily. By `localChecks`:
+Before delegating implementation, map each criterion in `task.md` to its evidence: a cheap check (exact command and directory), a heavy check in the PR's CI (workflow and job), a behavioral scenario (target, initial state, steps, expected observations, evidence), or your review of one named artifact. Name gaps; never assume lint, types or an existing suite prove the behavior. For a criterion no check covers, ask the user whether to add a check or rely on review, and record the answer in `task.md`.
 
-- `auto`: choose a local check yourself when it beats CI, and record the decision in `task.md`. When a local check is not chosen, ask the user to choose between CI and review.
-- `ask`: ask the user, and record the answer in `task.md`.
-- `never`: offer only CI and review.
+List the cheap checks in each implementer's brief. Their reports are evidence, spot-checked in review like any report. After more than one change was squashed into the verification worktree, a worker routed by `execute` runs the cheap checks there once, on the combined result.
 
-Implementer self-checks are not evidence (see the [worker contract](worker-contract.md)).
+CI runs only on a PR, and a PR exists only when the task's outcome is a PR; never open one just to run CI. A local-outcome task reports its heavy checks as not run, to run when the user opens a PR. For a PR-outcome task, choose the task's remote now (see Integration in [workflow.md](workflow.md#integration)) and run `gh repo view <owner/repo> --json isFork --jq .isFork`: forks are not supported, so `true` is a blocker.
 
-## Running CI
+## Watching a PR
 
-Verify the pushed verification branch (see Integration in [workflow.md](workflow.md)). Pick the next attempt ID for the work item and run it yourself, never through a worker. The arguments: `--repo` is the `<owner/repo>` of the task's remote, from `git remote get-url <remote>` (the repository the branch was pushed to, which on a fork differs from `gh repo view`); `--branch` is the verification branch and `--commit` its pushed head commit; `--workflow` is the workflow the verification plan in `task.md` names; `--target` is the target branch in `task.md` Status; `--out` is an absolute path to the attempt directory:
+Run it yourself, never through a worker, once the PR is open (see Integration in [workflow.md](workflow.md#integration)). Pick the next attempt ID for the work item. `--repo` is the `<owner/repo>` of the task's remote, from `git remote get-url <remote>`; `--out` is an absolute path to the attempt directory:
 
 ```sh
-node <core>/scripts/watch-ci.ts --repo <owner/repo> --branch <b> --commit <sha> --workflow <w> --target <t> --out <attempt-dir>
+node <core>/scripts/watch-pr.ts --repo <owner/repo> --pr <number> --out <attempt-dir>
 ```
 
-Run it as a background command where the harness file lists one, and continue when it exits. Otherwise run it in the foreground, and whenever the harness's command time limit kills it, rerun the identical command: the script finds the existing run by commit and triggers no other. The same rerun recovers a watch lost to a restart. If your session cannot reach GitHub, report a blocker asking the user to approve the command or to start the session with network. The script checks `gh` authentication, finds the run or triggers it once, waits for it, saves `failed.log`, compares each failed job with the target branch's latest run, and writes `ci.md` beside it. Exit codes: 0 passed, 1 failed, 2 not run or blocked (the reason is in `ci.md`).
+Run it as a background command where the harness file lists one, and continue when it exits. Otherwise run it in the foreground, and whenever the harness's command time limit kills it, rerun the identical command: it reads everything from the PR, so a rerun is harmless. If your session cannot reach GitHub, report a blocker asking the user to approve the command or to start the session with network.
 
-Read only `ci.md`: the run, head commit, each job's result, and each failed job as new or pre-existing. A job that passed only on rerun is flaky: a limitation for the user to decide. A fix implementer's brief links `failed.log`; you do not read it. CI evidence covers only its commit, so verify again after every change; when the task delivers a PR, its run on the final head commit is the final verification.
+The script waits up to five minutes for checks to appear, waits for them to finish (reading again after a pause, so checks that register late are not missed), saves the logs of failing Actions jobs to `failed.log`, and writes `ci.md` beside it. Exit codes: 0 passed, 1 failed, 2 no checks or blocked (the reason is in `ci.md`). Read only `ci.md`: the PR, its head commit and each check's result.
 
-No CI run is made before the change. Fix every failure, except a pre-existing one outside the task's scope, which goes to the user. Never drop required checks or redefine expected behavior to hide a failure.
+CI evidence covers only its head commit, so watch again after every push; the run on the final head is the final verification.
+
+## Failures
+
+A fix implementer's brief names the failing checks and links `failed.log`; you do not read it. If it reports `blocked` with an infrastructure failure (runner, network, outage), rerun the failed jobs once with `gh run rerun <run-id> -R <owner/repo> --failed` and watch again. Any other failure unrelated to the change goes to the user. Never drop required checks or redefine expected behavior to hide a failure.
 
 ## Acceptance
 
-Review each criterion against `ci.md` or the report. A passing job supports only what it exercises, and a success status alone is not a meaningful observation. A failed, skipped, cancelled or unrun required check is a limitation or blocker, never a pass.
+Review each criterion against `ci.md` or the report. A passing check supports only what it exercises, and a success status alone is not a meaningful observation. A failed, skipped, cancelled or unrun required check is a limitation or blocker, never a pass.

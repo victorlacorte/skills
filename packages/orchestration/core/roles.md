@@ -9,7 +9,7 @@ Each assignment has a routing key, the project setting that says where its subag
 | Role | Assignment | Routing key | Reads and runs commands in | Writes | Needs |
 | --- | --- | --- | --- | --- | --- |
 | Explorer | Answer questions about the repository or external sources | `explore` | the repository checkout | its attempt directory | shell, web access |
-| Explorer | Run a local check the policy allows | `execute` | the verification worktree | its attempt directory, and what the check generates | shell |
+| Explorer | Run the cheap checks on the combined result | `execute` | the verification worktree | its attempt directory, and what the checks generate | shell |
 | Implementer | Make a bounded change | `execute` | its own worktree | its worktree and its attempt directory | shell |
 
 No subagent writes the integration checkout. Before dispatch, confirm the subagent can do what its row needs; report a missing capability as a blocker.

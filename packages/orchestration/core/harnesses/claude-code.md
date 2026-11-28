@@ -20,7 +20,7 @@ Use `general-purpose` for every role: subagents write reports, and the Agent too
 
 ## Background commands
 
-The Bash tool's `run_in_background` runs a command detached, and the harness notifies you when it exits (verified 2026-11-27, Claude Code 2.1.332). Use it for the CI watch.
+The Bash tool's `run_in_background` runs a command detached, and the harness notifies you when it exits (verified 2026-11-27, Claude Code 2.1.332). Use it for the PR watch.
 
 ## Usage and timing
 

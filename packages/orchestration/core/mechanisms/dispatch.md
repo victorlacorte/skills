@@ -7,8 +7,8 @@ Workers run in the route's `<harness>` through the agent-dispatch MCP tools (`di
 Read the harness's file ([roles.md](../roles.md#harnesses)): Defaults and Subagents, skipping Native spawning. Set `harness` to its dispatch value and pass its defaults as `model` and `effort`. Enforce each [assignment](../roles.md#assignments)'s access through the sandbox:
 
 - `sandbox: workspace-write` for every worker.
-- Implementer: `cwd` is its worktree and `writable_dirs` its attempt directory. Approved local check: `cwd` is the verification worktree, with the same `writable_dirs`. Other explorers: `cwd` is the attempt directory, with no `writable_dirs`.
-- Never `network: true`: no worker gets network, and none watches CI.
+- Implementer: `cwd` is its worktree and `writable_dirs` its attempt directory. Cheap checks on the combined result: `cwd` is the verification worktree, with the same `writable_dirs`. Other explorers: `cwd` is the attempt directory, with no `writable_dirs`.
+- Never `network: true`: no worker gets network, and none watches a PR.
 
 No worker gets `cwd` in the integration checkout. If the harness file records no verified sandbox behavior, or the `harness` field does not accept its dispatch value, report a blocker. Pass the dispatch prompt (see the Brief section of [workflow.md](../workflow.md)) as `prompt`, and the attempt ID as `label`.
 

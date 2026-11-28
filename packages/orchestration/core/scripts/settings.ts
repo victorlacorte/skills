@@ -11,9 +11,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 
 const coreDir = join(import.meta.dirname, "..");
 const harnessesDir = join(coreDir, "harnesses");
-const keys = ["explore", "execute", "localChecks", "verificationBranch", "verificationPush"];
-const localChecks = ["auto", "ask", "never"];
-const verificationPush = ["auto", "ask"];
+const keys = ["explore", "execute", "prBranch"];
 
 function settingsPath(): string {
   const base = process.env["XDG_CONFIG_HOME"] || join(homedir(), ".config");
@@ -92,27 +90,9 @@ function entryProblems(entry: unknown): string[] {
       if (problem) problems.push(problem);
     }
   }
-  if ("localChecks" in fields && !localChecks.includes(fields["localChecks"] as string)) {
-    problems.push(
-      `localChecks: ${JSON.stringify(fields["localChecks"])} must be auto, ask or never`,
-    );
-  }
-  const branch = fields["verificationBranch"];
-  if (
-    "verificationBranch" in fields &&
-    (typeof branch !== "string" || !branch.includes("{slug}"))
-  ) {
-    problems.push(
-      `verificationBranch: ${JSON.stringify(branch)} must be a string containing {slug}`,
-    );
-  }
-  if (
-    "verificationPush" in fields &&
-    !verificationPush.includes(fields["verificationPush"] as string)
-  ) {
-    problems.push(
-      `verificationPush: ${JSON.stringify(fields["verificationPush"])} must be auto or ask`,
-    );
+  const branch = fields["prBranch"];
+  if ("prBranch" in fields && (typeof branch !== "string" || !branch.includes("{slug}"))) {
+    problems.push(`prBranch: ${JSON.stringify(branch)} must be a string containing {slug}`);
   }
   return problems;
 }

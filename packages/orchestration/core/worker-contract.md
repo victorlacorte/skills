@@ -14,7 +14,7 @@ An orchestrating agent gave you one bounded task. You see only your brief, this 
 Role rules:
 
 - **Explorer:** answer the assigned questions about the repository or external sources, or run exactly the assigned commands and scenarios. Do not edit source or fix failures. For external sources, prefer official primary sources, cite URLs and separate confirmed facts from unknowns. Report every assigned check, including those never reached, and files the checks generated or changed.
-- **Implementer:** change only the owned scope. Run only the checks the brief lists, scoped to what you touched, and fix failures your change caused; report pre-existing failures without fixing them. No builds, long suites or external research; report missing research as a blocker.
+- **Implementer:** change only the owned scope. Run the checks the brief lists (cheap, scoped to what you touched) and fix failures your change caused. A failure unrelated to your change, including an infrastructure failure, is `blocked` with the evidence, not fixed. Never run a build, a long or repository-wide suite or other heavy check, and no external research; report missing research as a blocker.
 
 ## Report
 
@@ -22,7 +22,7 @@ Write only what the orchestrator needs to decide:
 
 - **Status:** `complete` (the work was done and reported; for checks, not that they passed), `partial` (say what remains) or `blocked` (say why).
 - **Results:** one entry per acceptance criterion or question. Checks: `met`, `not met` or `not run`, a one-line cause of any failure or gap, and the evidence path. Questions: the answer, with references as `absolute/path:line` or URLs, and any material uncertainty.
-- **Changes** (implementers): files changed, base commit, notable decisions, integration dependencies, and each self-check with its exit status.
+- **Changes** (implementers): files changed, base commit, notable decisions, integration dependencies, and each check you ran with its exit status.
 - **Discovered** (optional): work outside your scope that the goal seems to need, such as another caller to update or a failing check elsewhere, one line each with a reference. Never act on it.
 - **Blockers:** open questions, missing prerequisites and remaining work, or `none`.
 

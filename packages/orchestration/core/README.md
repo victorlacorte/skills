@@ -4,11 +4,11 @@ Shared files of the `orchestrate` skill, reached through its `references/core` l
 
 - [workflow.md](workflow.md): the delegation workflow, the project settings and their setup, worktrees and integration.
 - [worker-contract.md](worker-contract.md): the rules and report format subagents follow.
-- [verification.md](verification.md): how criteria are verified, through CI by default.
+- [verification.md](verification.md): cheap checks locally, heavy checks in a PR's CI.
 - [roles.md](roles.md): the two roles, their assignments, routing keys and access, and the harness index.
 - `mechanisms/<mechanism>.md`: how to spawn, wait, enforce access and recover for one delegation mechanism: `subagent` (native) or `dispatch` (agent-dispatch MCP, with its fields).
 - `harnesses/<harness>.md`: one harness's defaults, native spawning rules, background commands and usage logs, plus a Subagents section for facts that also apply to dispatch workers. Adding a harness means adding its file and its row in `roles.md`; a harness's dispatch value there (`none` if the agent-dispatch MCP cannot run it) is also what `settings.ts` validates against.
-- `scripts/settings.ts` and `scripts/watch-ci.ts`: the settings resolver and the CI watcher; their tests are in `../test/`.
+- `scripts/settings.ts` and `scripts/watch-pr.ts`: the settings resolver and the PR watcher; their tests are in `../test/`.
 
 ## Unverified harness facts
 
