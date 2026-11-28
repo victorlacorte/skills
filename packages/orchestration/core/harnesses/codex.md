@@ -2,10 +2,10 @@
 
 ## Defaults
 
-| Role        | Model        | Effort   |
-| ----------- | ------------ | -------- |
-| Explorer    | `gpt-6-luna` | `medium` |
-| Implementer | `gpt-6-luna` | `medium` |
+| Role        | Model        | Effort |
+| ----------- | ------------ | ------ |
+| Explorer    | `gpt-6-luna` | `high` |
+| Implementer | `gpt-6-luna` | `high` |
 
 ## Subagents
 

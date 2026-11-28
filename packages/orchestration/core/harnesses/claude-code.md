@@ -5,7 +5,7 @@
 | Role        | Type              | Model    | Effort   |
 | ----------- | ----------------- | -------- | -------- |
 | Explorer    | `general-purpose` | `haiku`  | `medium` |
-| Implementer | `general-purpose` | `sonnet` | `medium` |
+| Implementer | `general-purpose` | `sonnet` | `high`   |
 
 Use `general-purpose` for every role: subagents write reports, and the Agent tool lists `Explore` without Write or Edit (Claude Code 2.1.330, unverified in a run).
 
