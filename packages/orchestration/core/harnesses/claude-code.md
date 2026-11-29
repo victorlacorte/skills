@@ -24,4 +24,4 @@ The Bash tool's `run_in_background` runs a command detached, and the harness not
 
 ## Usage and timing
 
-Each assistant message in a transcript records `timestamp`, `model` and `usage` (verified, Claude Code 2.1.330). The parent transcript is `~/.claude/projects/<project-slug>/<session-id>.jsonl`; subagent transcripts are under `<session-id>/subagents/`. Transcripts are deleted after `cleanupPeriodDays` (30 by default, reported).
+Each assistant message in a transcript records `timestamp`, `model` and `usage` (verified, Claude Code 2.1.330). A message spans several lines, one per content block, each with the same `message.id` and usage, so count each ID once, as `scripts/usage.ts` does (verified 2026-11-28). The parent transcript is `~/.claude/projects/<project-slug>/<session-id>.jsonl`; subagent transcripts are under `<session-id>/subagents/`. Transcripts are deleted after `cleanupPeriodDays` (30 by default, reported).

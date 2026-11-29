@@ -8,7 +8,7 @@ Shared files of the `orchestrate` skill, reached through its `references/core` l
 - [roles.md](roles.md): the two roles, their assignments, routing keys and access, and the harness index.
 - `mechanisms/<mechanism>.md`: how to spawn, wait, enforce access and recover for one delegation mechanism: `subagent` (native) or `dispatch` (agent-dispatch MCP, with its fields).
 - `harnesses/<harness>.md`: one harness's defaults, native spawning rules, background commands and usage logs, plus a Subagents section for facts that also apply to dispatch workers. Adding a harness means adding its file and its row in `roles.md`; a harness's dispatch value there (`none` if the agent-dispatch MCP cannot run it) is also what `settings.ts` validates against.
-- `scripts/settings.ts` and `scripts/watch-pr.ts`: the settings resolver and the PR watcher; their tests are in `../test/`.
+- `scripts/settings.ts`, `scripts/watch-pr.ts` and `scripts/usage.ts`: the settings resolver, the PR watcher and the usage totals for the final report; their tests are in `../test/`.
 
 ## Unverified harness facts
 

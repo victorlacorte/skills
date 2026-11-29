@@ -21,7 +21,7 @@ Subagents follow [worker-contract.md](worker-contract.md), which sets their repo
 ```
 
 - `explore` routes questions about the repository or external sources; `execute` routes bounded changes and running the cheap checks on the combined result. Each is `subagent` (the current harness's native subagents) or `dispatch:<harness>` (workers in another harness through agent-dispatch), where `<harness>` has a file in `harnesses/` and a dispatch value in [roles.md](roles.md#harnesses) other than `none`. Routing chooses where delegated work goes, never whether to delegate: never do routed work yourself.
-- `prBranch`: the template for a PR's branch, used only for a task whose outcome is a PR. `{slug}` is the task slug without its date. If the branch exists locally (`git branch --list <branch>`) or on the task's remote (`git ls-remote --heads <remote> <branch>`), append `-2`, `-3`, and so on.
+- `prBranch`: the template for a PR's branch, used only for a task whose outcome is a PR. `{slug}` is the task slug without its date, or the layer's slug in a stack ([Stacked PRs](#stacked-prs)). If the branch exists locally (`git branch --list <branch>`) or on the task's remote (`git ls-remote --heads <remote> <branch>`), append `-2`, `-3`, and so on.
 
 Precedence: the entry, then explicit user choices in the session, which stay ephemeral unless the user asks to save them. Edit the file only for Setup or such a request.
 
@@ -57,7 +57,7 @@ worktrees/verify/        the verification worktree (detached)
 - **Acceptance criteria**, each with its evidence, the user's verification answers and any changes to the plan (see [verification.md](verification.md)).
 - **Decisions**: one line each for the choices later work must follow (interfaces, names, approaches and the rejected alternatives), with their source (the user, a report, your review).
 - **Work items**: a table with columns `Work item | Goal | Depends on | Status | Latest attempt`, where status is `open`, `running`, `done` or `dropped` (with the reason). An `open` item whose dependencies are all `done` is ready. Update its row whenever you dispatch or review its attempt.
-- **Status**, updated every session: done, next steps, anything waiting on the user, and the integration checkout, the target branch, the remote and PR branch (for a PR outcome) and every worktree created. The PR branch is the only branch the workflow creates.
+- **Status**, updated every session: done, next steps, anything waiting on the user, and the integration checkout, the target branch, the remote and PR branches (for a PR outcome) and every worktree created. PR branches are the only branches the workflow creates.
 
 Record nothing else; usage and timing come from the harness logs.
 
@@ -165,8 +165,17 @@ git -C <project-root> worktree add --detach <task-dir>/worktrees/verify HEAD
    ```
 
 5. A fixable failure goes to a fresh implementer based on the verification worktree's head; its brief names the failing checks and links `failed.log`. Squash its change, rerun the cheap check when needed, push again and watch again.
-6. When the user accepts the outcome, remove exactly the worktrees (`git worktree remove`) and, for a PR task, the local PR branch (`git branch -D`) that `task.md` Status lists, never matching by name. The remote branch is the PR's and stays.
+6. When the user accepts the outcome, remove exactly the worktrees (`git worktree remove`) and, for a PR task, the local PR branches (`git branch -D`) that `task.md` Status lists, never matching by name. Remote branches belong to their PRs and stay.
+
+### Stacked PRs
+
+When the user wants an outcome split into dependent PRs, each reviewable alone, build them as one `gh stack` (read the `gh-stack` skill first) in the verification worktree, bottom layer first. Each layer is a work item, and `prBranch` names each layer's branch from that layer's slug. Record the layers, bottom to top, in `task.md` Decisions. Independent work goes in its own PR on the target branch, not in the stack.
+
+- First layer: `git -C <verify-worktree> switch -c <branch>`, squash the change as in step 1, then run `gh stack init <branch>` in the verification worktree (it adopts the existing branch).
+- Each later layer: its implementer's base is the verification worktree's head. Run `gh stack add <branch>` in the verification worktree, then squash and commit.
+- Publish with `gh stack submit --auto --open` (ready for review unless the user asked for drafts), set each new PR's title and body with `gh pr edit`, record the numbers in Status, and watch each new PR.
+- A fix to the top layer is squashed and published with `gh stack push`. For a lower layer, run `gh stack checkout <branch>`, squash, run `gh stack rebase --upstack`, then `gh stack push`. Watch every PR whose head changed.
 
 ## Final report
 
-Report what changed, attempts per work item and their outcomes, the verification and who ran it, any deviation, and anything unverified or blocked. For each mechanism used, give its usage from the harness logs, and the dispatch job IDs for `dispatch`. Link the task directory, relevant reports and known PRs. If work remains, give the continuing prompt: `Use /orchestrate and continue .scratch/<task-id>`.
+Report what changed, attempts per work item and their outcomes, the verification and who ran it, any deviation, and anything unverified or blocked. Give usage from `node <core>/scripts/usage.ts --task-dir <task-dir> --transcript <file-or-dir>...`: it lists the task's dispatch jobs with their IDs, usage and deviations. Pass it each Claude Code transcript the harness file names (Usage and timing), including your own session's and the subagents directory. For other harnesses, total usage from the logs their file names, or report it as unknown. Link the task directory, relevant reports and known PRs. If work remains, give the continuing prompt: `Use /orchestrate and continue .scratch/<task-id>`.

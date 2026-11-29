@@ -5,9 +5,9 @@ You never run checks or read raw check output. Workers run the cheap checks loca
 ## Cheap and heavy checks
 
 - **Cheap:** scoped to what changed (lint, typecheck, tests or formatting of the touched files or packages). They run locally.
-- **Heavy:** repository- or graph-wide (`nx affected`, `nx run-many`, full suites, full builds). They never run locally; only the PR's CI runs them.
+- **Heavy:** repository- or graph-wide (`nx affected`, `nx run-many`, full suites other than the fast unit suite below, full builds). They never run locally; only the PR's CI runs them.
 
-Classify each check yourself from the project's instruction files plus this rule. Commands a project never runs locally belong in those files, which workers also read.
+Classify each check yourself from the project's instruction files plus this rule. The exception is a repository-wide unit suite that runs in about a minute without a build or browser (such as a unit-only Vitest suite). It counts as cheap: list it in the brief like any other cheap check. Commands a project never runs locally belong in those files, which workers also read.
 
 ## Plan
 

@@ -10,6 +10,8 @@ Read the harness's file ([roles.md](../roles.md#harnesses)): Defaults and Subage
 - Implementer: `cwd` is its worktree and `writable_dirs` its attempt directory. Cheap checks on the combined result: `cwd` is the verification worktree, with the same `writable_dirs`. Other explorers: `cwd` is the attempt directory, with no `writable_dirs`.
 - Never `network: true`: no worker gets network, and none watches a PR.
 
+Once per task, before the first dispatch, run the harness file's preflight, if it has one. If a tool is missing, report a blocker: the user should put it on PATH in a login startup file (for example `eval "$(mise activate zsh --shims)"` in `.zprofile`). If the user wants to proceed anyway, record the workaround that makes the preflight pass (such as a PATH export) in `task.md` Decisions, and start every brief's Commands with it.
+
 No worker gets `cwd` in the integration checkout. If the harness file records no verified sandbox behavior, or the `harness` field does not accept its dispatch value, report a blocker. Pass the dispatch prompt (see the Brief section of [workflow.md](../workflow.md)) as `prompt`, and the attempt ID as `label`.
 
 ## Dispatch and wait
@@ -30,4 +32,4 @@ Check `state`, `failure_reason` and `observed` (a model, effort or sandbox that 
 
 ## Recovery and usage
 
-After a restart, `list` recovers job IDs by label, and `wait` with `timeout_s: 0` returns a finished job's result and `dir`. A job still running is its item's current attempt: `wait` for it instead of dispatching another. Usage and timestamps are in `<dir>/meta.json`; the worker's transcript is at its `sessionLog`. The final report lists each attempt's job ID.
+After a restart, `list` recovers job IDs by label, and `wait` with `timeout_s: 0` returns a finished job's result and `dir`. A job still running is its item's current attempt: `wait` for it instead of dispatching another. Usage and timestamps are in `<dir>/meta.json`, which `scripts/usage.ts` totals (see the Final report section of [workflow.md](../workflow.md)); the worker's transcript is at its `sessionLog`.

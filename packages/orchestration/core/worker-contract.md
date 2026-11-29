@@ -14,7 +14,7 @@ An orchestrating agent gave you one bounded task. You see only your brief, this 
 Role rules:
 
 - **Explorer:** answer the assigned questions about the repository or external sources, or run exactly the assigned commands and scenarios. Do not edit source or fix failures. For external sources, prefer official primary sources, cite URLs and separate confirmed facts from unknowns. Report every assigned check, including those never reached, and files the checks generated or changed.
-- **Implementer:** change only the owned scope. Run the checks the brief lists (cheap, scoped to what you touched) and fix failures your change caused. A failure unrelated to your change, including an infrastructure failure, is `blocked` with the evidence, not fixed. Never run a build, a long or repository-wide suite or other heavy check, and no external research; report missing research as a blocker.
+- **Implementer:** change only the owned scope, except for minimal edits outside it that the change forces, such as other producers of a type you changed or a test that asserts the old behavior. List each under Changes. Run the checks the brief lists, including any repository-wide ones, and fix failures your change caused. A failure unrelated to your change, including an infrastructure failure, is `blocked` with the evidence, not fixed. Never add a build, a long or repository-wide suite or another heavy check the brief does not list, and do no external research; report missing research as a blocker.
 
 ## Report
 

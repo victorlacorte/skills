@@ -11,6 +11,7 @@
 
 - A trivial run takes 10 to 20 seconds and about 40k mostly cached input tokens (codex-cli 0.171.0). Delegate only work worth that overhead.
 - Through dispatch (verified, codex-cli 0.171.0), `workspace-write` allows writes only under `cwd`, `writable_dirs` and temporary directories, and `.git` is read-only. Checks that write inside the repository (build output, coverage, incremental build info) fail unless `cwd` is that checkout.
+- Commands run in the user's shell as a non-interactive login shell (`zsh -lc`), with the dispatch server's environment (verified 2026-11-28, codex-cli 0.172.0). Startup files for interactive shells (`.zshrc`) do not run, so tools put on PATH only there, such as by `mise activate`, are missing (`command not found`, exit 127). Preflight, from the worktree, with the tools the brief's commands need: `env -i HOME="$HOME" PATH=/usr/bin:/bin "$SHELL" -lc 'command -v <tool>...'`.
 - There is no shell network unless enabled, which opens every host. With it, `gh` authenticates through the keyring and `gh run list`, `gh run watch` and `gh run view` work. The built-in web tool reads public URLs without it (verified 2026-11-22).
 
 ## Native spawning
