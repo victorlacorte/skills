@@ -80,7 +80,7 @@ export function defaultJobsDir(env: NodeJS.ProcessEnv = process.env): string {
   return join(base, "agent-dispatch", "jobs");
 }
 
-// Resolves symlinks in the nearest existing ancestor, so a removed worktree
+// Resolves symlinks in the nearest existing ancestor, so a removed path
 // still matches its task directory when either path goes through a symlink
 // (e.g. /var and /private/var on macOS).
 function real(path: string): string {

@@ -17,6 +17,9 @@ These come from tool descriptions or documentation and have not been observed in
 | Harness | Fact | Where | Confirm with |
 | --- | --- | --- | --- |
 | Claude Code | The built-in `Explore` type cannot use the Write or Edit tools (stated by the Agent tool). | [Defaults](harnesses/claude-code.md#defaults) | `explore: subagent` run |
+| Claude Code | Subagents write sibling worktrees in permission modes other than auto. | [Native spawning](harnesses/claude-code.md#native-spawning) | a `subagent` run in that mode |
+| Codex | Sibling worktrees need the project's parent directory as a writable root. | [Native spawning](harnesses/codex.md#native-spawning) | a `subagent` run |
+| Cursor | Whether subagents write sibling worktrees. | [Native spawning](harnesses/cursor.md#native-spawning) | a `subagent` run |
 | Cursor | The model ID encodes the effort. | [Defaults](harnesses/cursor.md#defaults) | `explore: subagent` run |
 | Cursor | Task `resume` continues a finished subagent with its prior context. | [Native spawning](harnesses/cursor.md#native-spawning) | a `subagent` run |
 | Cursor | How background subagent completion is reported (subagents run in the foreground until established). | [Native spawning](harnesses/cursor.md#native-spawning) | a `subagent` run |

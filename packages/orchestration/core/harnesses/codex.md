@@ -16,7 +16,7 @@
 
 ## Native spawning
 
-- Subagents inherit the session's sandbox, writable roots, network setting, approval policy and working directory; `spawn_agent` cannot set them (verified 2026-11-07, codex-cli 0.167.0). Worktrees in the task directory are writable when the session runs in the project.
+- Subagents inherit the session's sandbox, writable roots, network setting, approval policy and working directory; `spawn_agent` cannot set them (verified 2026-11-07, codex-cli 0.167.0). Sibling worktrees are writable only if the session has the project's parent directory as a writable root (unverified).
 - Call `spawn_agent` with `task_name` (the attempt ID with hyphens replaced by underscores: only lowercase letters, digits and underscores), `message` (the dispatch prompt), `model` and `reasoning_effort` (the defaults, always explicit) and `fork_turns: "none"` (the default, `all`, passes this conversation). There is no type field (codex-cli 0.171.0).
 - Never use `send_message` or `followup_task`.
 - Waiting: `wait_agent` returns when any subagent has an update, or after `timeout_ms` (at most 3600000), without the content; each final message arrives as a message from its subagent (verified 2026-11-07, codex-cli 0.167.0). Call it until every subagent has sent its final message.

@@ -14,6 +14,7 @@ Use `general-purpose` for every role: subagents write reports, and the Agent too
 - Pass the defaults as the Agent tool's `subagent_type`, `model` and `effort`; they are the explicit choice the `effort` field requires. Keep the saved effort even for harder work.
 - Never use `subagent_type: "fork"` or SendMessage.
 - Subagents share the session's working directory and permissions; the brief's absolute paths direct them.
+- In auto mode, subagents read and write sibling worktrees outside the session's working directory (Read, Write, Edit, Bash) without prompts or `additionalDirectories` (verified 2026-12-05, Claude Code 2.1.336). Other permission modes may prompt (unverified).
 - A subagent's Write tool rejects report-like file names (`report.md`, `findings.md`, `summary.md`: "Subagents should return findings as text") but accepts `result.md`, `checks.md` and `notes.md`, for any model; Bash writes are not checked (verified 2026-11-22, Claude Code 2.1.330). Keep attempt file names outside that pattern, and re-verify after upgrades.
 - Waiting: subagents run in the background, and the harness notifies you when each finishes (verified 2026-11-22, Claude Code 2.1.330).
 - Create worktrees with Git, not the Agent tool's `isolation: "worktree"`: the brief must name the worktree before dispatch.

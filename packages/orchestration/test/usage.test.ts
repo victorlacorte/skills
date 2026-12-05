@@ -43,10 +43,11 @@ const usage = (input: number, output: number) => ({
 
 test("selects the task's jobs by cwd or writable dir and totals them", (t) => {
   const { root, taskDir, jobsDir, job } = sandbox(t);
-  const worktree = join(taskDir, "worktrees", "a-1");
   job("j1", {
     state: "completed",
-    request: request(worktree),
+    request: request(join(root, "project.20261128-task.a-1"), {
+      writableDirs: [join(taskDir, "attempts", "a-1")],
+    }),
     observed: { model: "m1", effort: "high", sandbox: "workspace-write" },
     usage: usage(10, 2),
   });
@@ -78,13 +79,15 @@ test("selects the task's jobs by cwd or writable dir and totals them", (t) => {
   assert.equal(result.jobTotals.reasoningOutputTokens, 2);
 });
 
-test("matches a removed worktree reached through a symlinked prefix", (t) => {
+test("matches a removed attempt directory reached through a symlinked prefix", (t) => {
   const { root, taskDir, jobsDir, job } = sandbox(t);
   const alias = join(root, "alias");
   symlinkSync(join(root, "project"), alias);
   job("j1", {
     state: "completed",
-    request: request(join(alias, ".scratch", "20261128-task", "worktrees", "gone")),
+    request: request(join(root, "project.20261128-task.gone"), {
+      writableDirs: [join(alias, ".scratch", "20261128-task", "attempts", "gone")],
+    }),
     usage: usage(2, 1),
   });
   assert.equal(report(taskDir, [], jobsDir).jobs.length, 1);

@@ -45,9 +45,9 @@ A task is a user-agreed outcome with acceptance criteria. Its directory, `<proje
 task.md                  outcome, criteria, decisions, work items, status
 briefs/<attempt_id>.md   the brief you write
 attempts/<attempt_id>/   result.md, checks.md and other evidence, written by the subagent
-worktrees/<attempt_id>/  an implementer's detached worktree
-worktrees/verify/        the verification worktree (detached)
 ```
+
+The task's worktrees are outside it (see [Worktrees](#worktrees)).
 
 `attempt_id` is `<work_item>-<n>`, such as `fix-types-2`: a work item is one bounded goal (a change, a verification run), and `n` is the next unused number in `briefs/`. Create the attempt directory before dispatch.
 
@@ -116,10 +116,12 @@ End with the final message your contract specifies.
 
 ## Worktrees
 
-Create each implementer's worktree yourself before dispatch, in the task directory, so every harness's sandbox allows writing it. It is detached, so no branch is created; the base is the verification worktree's head once it exists, otherwise the integration checkout's `HEAD`:
+Each worktree is a sibling of the project root, `<project-root>.<task-id>.<attempt_id>` (the verification worktree's is `<project-root>.<task-id>.verify`), never inside the project: at the project's depth, relative paths to neighboring directories still resolve, and lookups that walk up parent directories (module resolution, tool configs) cannot reach the user's checkout. `git worktree list` shows them all.
+
+Create each implementer's worktree yourself before dispatch. It is detached, so no branch is created; the base is the verification worktree's head once it exists, otherwise the integration checkout's `HEAD`:
 
 ```sh
-git -C <project-root> worktree add --detach <task-dir>/worktrees/<attempt_id> <base>
+git -C <project-root> worktree add --detach <project-root>.<task-id>.<attempt_id> <base>
 ```
 
 - Install dependencies yourself, once per worktree with output discarded (installing is setup, not a check), such as `pnpm install --offline --frozen-lockfile > /dev/null`.
@@ -142,7 +144,7 @@ Each correction is attempt `n + 1` with a brief stating the current state and wh
 The integration checkout is the user's checkout. A local-outcome task's changes land there after verification passes; a PR-outcome task's changes land in its PR. Integrate in the verification worktree, which is detached like the implementers' and created once, from the integration checkout's `HEAD`, when the first change is accepted:
 
 ```sh
-git -C <project-root> worktree add --detach <task-dir>/worktrees/verify HEAD
+git -C <project-root> worktree add --detach <project-root>.<task-id>.verify HEAD
 ```
 
 1. Commit each accepted change in its detached worktree and squash it into the verification worktree:
