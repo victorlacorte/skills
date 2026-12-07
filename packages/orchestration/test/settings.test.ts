@@ -45,6 +45,8 @@ function sandbox(t: { after(fn: () => void): void }): Sandbox {
         "user.email=t@example.com",
         "-c",
         "commit.gpgsign=false",
+        "-c",
+        "protocol.file.allow=always",
         ...args,
       ],
       { cwd, env, encoding: "utf8" },
@@ -121,6 +123,18 @@ test("a linked worktree and a subdirectory resolve to the main worktree's entry"
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(result.stdout).project, box.repo);
   }
+});
+
+test("a submodule resolves to its own checkout, not to its parent's Git directory", (t) => {
+  const box = sandbox(t);
+  const lib = join(box.home, "lib");
+  mkdirSync(lib);
+  box.git(lib, "init", "-q");
+  box.git(lib, "commit", "-q", "--allow-empty", "-m", "init");
+  box.git(box.repo, "submodule", "add", "-q", lib, "vendor/lib");
+  const result = box.run(join(box.repo, "vendor", "lib"));
+  assert.equal(result.status, 3, result.stderr);
+  assert.equal(JSON.parse(result.stdout).project, "~/repo/vendor/lib");
 });
 
 test("~ in a project key expands to the home directory", (t) => {

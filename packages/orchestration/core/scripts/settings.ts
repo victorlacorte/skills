@@ -19,17 +19,23 @@ function settingsPath(): string {
 }
 
 // The main worktree of the checkout, so every worktree resolves to one project.
+// A linked worktree's Git directory differs from the common one, which lies in
+// the main worktree's .git. Any other checkout, including a submodule (whose Git
+// directory lies under its superproject's), is its own top level.
 function mainWorktree(cwd: string): string | undefined {
+  let lines: string[];
   try {
-    const common = execFileSync(
+    lines = execFileSync(
       "git",
-      ["rev-parse", "--path-format=absolute", "--git-common-dir"],
+      ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"],
       { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
-    ).trim();
-    return realpathSync(dirname(common));
+    ).split("\n");
   } catch {
     return undefined;
   }
+  const [top = "", gitDir = "", common = ""] = lines;
+  if (top === "") return undefined;
+  return realpathSync(gitDir === common ? top : dirname(common));
 }
 
 function normalize(path: string): string {
