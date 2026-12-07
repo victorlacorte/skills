@@ -23,6 +23,15 @@ test("reports each rule with its line", () => {
   );
 });
 
+test("reports a personal path whatever follows the user name", () => {
+  const path = ["", "Users", "someone"].join("/");
+  const text = [`see ${path}`, `\`${path}\``, `${path}/coding`, `(${path})`].join("\n");
+  assert.deepEqual(
+    findProblems("a.md", text).map(({ line }) => line),
+    [1, 2, 3, 4],
+  );
+});
+
 test("skips symlinks, including links to directories", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "check-text-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

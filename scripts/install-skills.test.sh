@@ -47,11 +47,13 @@ out=$(env HOME="$home" "$install") || fail_test 'c: second install failed'
 printf 'd. replaces links from another checkout and keeps unrelated entries\n'
 home=$tmpdir/d
 mkdir -p "$home/.agents/skills/unrelated" "$home/.claude/skills"
-ln -s "$tmpdir/old-checkout/babysit" "$home/.agents/skills/babysit"
+# The first link is this checkout's layout before babysit moved into a package
+# directory; the second comes from another checkout.
+ln -s "$repo_root/packages/babysit" "$home/.agents/skills/babysit"
 ln -s "$tmpdir/old-checkout/babysit" "$home/.claude/skills/babysit"
 env HOME="$home" "$install" > /dev/null || fail_test 'd: install failed'
-expect_link "$home/.agents/skills/babysit" "$repo_root/packages/babysit"
-expect_link "$home/.claude/skills/babysit" "$repo_root/packages/babysit"
+expect_link "$home/.agents/skills/babysit" "$repo_root/packages/babysit/babysit"
+expect_link "$home/.claude/skills/babysit" "$repo_root/packages/babysit/babysit"
 [ -d "$home/.agents/skills/unrelated" ] || fail_test 'd: unrelated skill removed'
 
 printf 'e. refuses to replace a real directory but links the rest\n'
@@ -59,7 +61,7 @@ home=$tmpdir/e
 mkdir -p "$home/.agents/skills/babysit"
 if env HOME="$home" "$install" > /dev/null 2>&1; then fail_test 'e: install succeeded'; fi
 [ ! -L "$home/.agents/skills/babysit" ] || fail_test 'e: real directory replaced'
-expect_link "$home/.claude/skills/babysit" "$repo_root/packages/babysit"
+expect_link "$home/.claude/skills/babysit" "$repo_root/packages/babysit/babysit"
 expect_link "$home/.agents/skills/issue-flow" "$repo_root/packages/issue-flow"
 
 printf 'f. removes stale links into this checkout only\n'

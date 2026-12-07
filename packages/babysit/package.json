@@ -1,0 +1,10 @@
+{
+  "name": "babysit",
+  "private": true,
+  "description": "Scripts and tests for the babysit skill.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/**/*.test.ts'"
+  }
+}

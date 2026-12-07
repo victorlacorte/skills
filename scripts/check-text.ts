@@ -23,7 +23,8 @@ const rules: ReadonlyArray<{ rule: string; pattern: RegExp }> = [
   },
   {
     rule: 'personal absolute path: use "~" or a placeholder',
-    pattern: /\/(?:Users|home)\/[^/\s]+\//,
+    // A user name ends at a separator, a space, a quote or a bracket, or at the end of the line.
+    pattern: /\/(?:Users|home)\/[^/\s`'"(),:]+/,
   },
 ];
 
